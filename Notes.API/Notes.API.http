@@ -1,6 +1,6 @@
 @Notes.API_HostAddress = http://localhost:5044
 
-GET {{Notes.API_HostAddress}}/weatherforecast/
+GET {{Notes.API_HostAddress}}/api/Notes
 Accept: application/json
 
 ###
