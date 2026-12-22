@@ -40,7 +40,7 @@ namespace Notes.API.Controllers
         public async Task<ActionResult<NoteResponseDto>> AddNote([FromBody] CreateNoteDto createNoteDto)
         {
             var createdNote = await _notesService.AddNoteAsync(createNoteDto);
-            return Ok(createdNote);
+            return CreatedAtAction(nameof(GetNoteById), new { id = createdNote.Id }, createdNote);
         }
 
         [HttpPut("{id:guid}")]
