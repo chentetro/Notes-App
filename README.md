@@ -1,17 +1,28 @@
 # Notes API
 
-A RESTful notes API built with **.NET 8** and **ASP.NET Core Web API**.
+A RESTful notes API built with **.NET 8** and **ASP.NET Core**.
 
-The application uses **Entity Framework Core 8** for database access, SQL Server LocalDB as the development database, and Swagger/OpenAPI for interactive API documentation.
+The project uses Entity Framework Core with SQL Server LocalDB, a layered
+application architecture, and Swagger/OpenAPI for interactive documentation.
+
+## Features
+
+- Create, read, update, and delete notes
+- Separate controller, service, repository, DTO, and entity layers
+- Entity Framework Core database access
+- SQL Server LocalDB connection for local development
+- Swagger UI in the development environment
+- CORS enabled for all origins
+- GUID-based note identifiers
 
 ## Technology stack
 
-- **.NET 8**
-- **ASP.NET Core Web API**
-- **C#**
-- **Entity Framework Core 8**
-- **SQL Server LocalDB**
-- **Swagger / OpenAPI**
+- .NET 8
+- ASP.NET Core Web API
+- C#
+- Entity Framework Core 8
+- SQL Server LocalDB
+- Swagger / OpenAPI
 
 ## Project structure
 
@@ -20,42 +31,64 @@ Notes-App/
 ├── Notes.sln
 └── Notes.API/
     ├── Controllers/       # HTTP endpoints
-    ├── DTOs/              # Request and response models
+    ├── DTOs/              # API request and response models
     ├── Data/              # Entity Framework database context
     ├── Migrations/        # EF Core database migrations
     ├── Models/entities/   # Database entities
-    ├── Services/          # Business logic
-    ├── Program.cs         # Application startup and dependency injection
+    ├── Repositories/      # Database access abstraction
+    ├── Services/          # Application and business logic
+    ├── Properties/        # Launch configuration
+    ├── Program.cs         # Startup and dependency injection
     └── appsettings.json   # Database and application configuration
 ```
+
+## Architecture
+
+Requests move through the following layers:
+
+```text
+HTTP request
+  -> NotesController
+  -> NotesService
+  -> NotesRepository
+  -> NotesDbContext
+  -> SQL Server LocalDB
+```
+
+- **Controllers** handle HTTP requests and status codes.
+- **Services** map DTOs to entities and contain application logic.
+- **Repositories** encapsulate Entity Framework queries and persistence operations.
+- **DbContext** defines the database connection and `Notes` table.
+- **DTOs** define the public request and response shapes.
 
 ## Prerequisites
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- SQL Server LocalDB (included with some Visual Studio installations)
+- SQL Server LocalDB
 - Visual Studio 2022 or Visual Studio Code
 
-Verify the SDK:
+Verify the installed SDK:
 
 ```powershell
 dotnet --version
 ```
 
-## Database configuration
+## Database setup
 
-The default connection string in `Notes.API/appsettings.json` uses LocalDB:
+The development connection string is configured in
+`Notes.API/appsettings.json`:
 
 ```json
 "NotesDbConnectionString": "Server=(localdb)\\mssqllocaldb;Database=NotesDb;Trusted_Connection=True;TrustServerCertificate=True"
 ```
 
-Apply the existing migration:
+Apply the existing migration from the solution directory:
 
 ```powershell
 dotnet ef database update --project .\Notes.API\Notes.API.csproj
 ```
 
-If the EF Core command is unavailable, install the tool:
+If the Entity Framework CLI is not installed:
 
 ```powershell
 dotnet tool install --global dotnet-ef --version 8.*
@@ -63,21 +96,20 @@ dotnet tool install --global dotnet-ef --version 8.*
 
 ## Run the API
 
-From the solution directory:
+Restore dependencies and start the project:
 
 ```powershell
 dotnet restore
 dotnet run --project .\Notes.API\Notes.API.csproj
 ```
 
-Then open Swagger UI:
+The default launch URLs are:
 
-- HTTP: `http://localhost:5044/swagger`
-- HTTPS: `https://localhost:7287/swagger`
+- Swagger UI: `http://localhost:5044/swagger`
+- API base URL: `http://localhost:5044/api/Notes`
+- HTTPS profile: `https://localhost:7287`
 
 ## API endpoints
-
-The API is available below the `/api/Notes` route.
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -87,14 +119,35 @@ The API is available below the `/api/Notes` route.
 | `PUT` | `/api/Notes/{id}` | Update a note |
 | `DELETE` | `/api/Notes/{id}` | Delete a note |
 
-Example request body:
+### Create or update a note
+
+The request body contains only the editable note fields:
+
+```json
+{
+  "title": "My note",
+  "description": "Remember to review this note"
+}
+```
+
+New notes receive a generated GUID and use `isVisible: true`. A response
+contains:
 
 ```json
 {
   "title": "My note",
   "description": "Remember to review this note",
-  "isVisible": true
+  "isVisible": true,
+  "id": "00000000-0000-0000-0000-000000000000"
 }
 ```
 
-The response also includes the note's generated `id`.
+Replace the example GUID with the GUID returned by the API or by `GET /api/Notes`.
+
+## Build
+
+Build the complete solution:
+
+```powershell
+dotnet build .\Notes.sln
+```
