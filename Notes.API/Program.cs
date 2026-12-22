@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Notes.API.Data;
+using Notes.API.Repositories;
 using Notes.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +12,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<INotesService, NotesService>();
+builder.Services.AddScoped<INotesRepository, NotesRepository>();
 builder.Services.AddDbContext<NotesDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("NotesDbConnectionString")));
 
