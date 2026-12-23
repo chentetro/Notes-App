@@ -17,12 +17,12 @@ namespace Notes.API.Services
         {
             var notes = await _repository.GetAllAsync();
             return notes.Select(n => new NoteResponseDto
-                {
-                    Id = n.Id,
-                    Title = n.Title,
-                    Description = n.Description,
-                    IsVisible = n.IsVisible
-                })
+            {
+                Id = n.Id,
+                Title = n.Title,
+                Description = n.Description,
+                IsVisible = n.IsVisible
+            })
                 .ToList();
         }
 
