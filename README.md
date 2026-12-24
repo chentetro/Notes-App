@@ -29,6 +29,8 @@ application architecture, and Swagger/OpenAPI for interactive documentation.
 ```text
 Notes-App/
 ├── Notes.sln
+├── .github/workflows/
+│   └── ci.yml             # GitHub Actions CI workflow
 └── Notes.API/
     ├── Controllers/       # HTTP endpoints
     ├── DTOs/              # API request and response models
@@ -151,3 +153,13 @@ Build the complete solution:
 ```powershell
 dotnet build .\Notes.sln
 ```
+
+## Continuous Integration
+
+GitHub Actions runs `.github/workflows/ci.yml` on pull requests and pushes to
+the `main` branch. The workflow uses .NET 8 on `ubuntu-latest` and verifies
+the project in these steps:
+
+1. Restore NuGet dependencies with `dotnet restore`
+2. Check code formatting with `dotnet format --verify-no-changes`
+3. Build the solution with `dotnet build --no-restore`
